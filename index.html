@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista da Bianca 🎄</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff8f2; color: #333; text-align: center; margin: 0; padding: 20px; }
+  h1 { color: #c43d3d; }
+  ul { list-style: none; padding: 0; max-width: 400px; margin: 0 auto; }
+  li { background: #fff; padding: 12px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+  button { border: none; background: #c43d3d; color: white; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button.reservado { background: gray; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<h1>🎁 Lista da Bianca 🎁</h1>
+<p>Escolha um presente para reservar. Quando estiver reservado, o item ficará bloqueado.</p>
+
+<ul id="lista"></ul>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzS5bWuJ7f4GsoKcF0yIOieK7uw0xlyWWAtXW_DdkQLYFiIjwPD4rdnOLJ9u9r-zz-d/exec";
+
+async function carregarLista() {
+  const res = await fetch(API_URL);
+  const data = await res.json();
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  data.filter(i => i.lista === "Bianca").forEach(item => {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = item.link;
+    link.target = "_blank";
+    link.textContent = item.item;
+
+    const btn = document.createElement("button");
+    if (item.reservado) {
+      btn.textContent = "Reservado 🎁";
+      btn.classList.add("reservado");
+    } else {
+      btn.textContent = "Reservar";
+      btn.onclick = async () => {
+        await fetch(`${API_URL}?item=${encodeURIComponent(item.item)}`);
+        btn.textContent = "Reservado 🎁";
+        btn.classList.add("reservado");
+      };
+    }
+
+    li.appendChild(link);
+    li.appendChild(btn);
+    lista.appendChild(li);
+  });
+}
+
+carregarLista();
+</script>
+</body>
+</html>
